@@ -1,0 +1,5 @@
+_backup_vue/
+.vscode/
+uploads/photos/*.jpg
+uploads/photos/*.jpeg
+uploads/photos/*.png
