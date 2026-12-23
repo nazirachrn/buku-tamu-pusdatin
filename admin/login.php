@@ -7,6 +7,13 @@ if (isAdminLoggedIn()) {
     exit;
 }
 
+$hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+$bulan = [
+    1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+];
+$tanggalIndo = $hari[(int)date('w')] . ', ' . date('j') . ' ' . $bulan[(int)date('n')] . ' ' . date('Y');
+
 $error = '';
 $email = '';
 
@@ -50,64 +57,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../assets/css/style.css" />
   <style>
-    body {
-      min-height: 100vh;
-      background-color: var(--black-950);
-      background-image:
-        linear-gradient(135deg, rgba(7, 11, 18, 0.58) 0%, rgba(23, 37, 84, 0.48) 55%, rgba(29, 78, 216, 0.38) 100%),
-        url('../assets/img/foto-hd.jpg');
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      background-attachment: fixed;
-    }
-    .admin-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
-    .login-card {
-      width: 100%; max-width: 430px; padding: 0;
-      border-radius: var(--radius-xl);
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 24px 50px rgba(7, 11, 18, 0.45);
-      overflow: hidden;
-    }
-    .login-accent-bar { height: 6px; background: linear-gradient(90deg, var(--black-900) 0%, var(--primary-600) 55%, var(--primary-500) 100%); }
-    .login-body { padding: 2.15rem 2rem 1.85rem; }
-    .login-header { text-align: center; margin-bottom: 1.65rem; }
-    .logo-wrap {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 0.6rem 0.85rem; border-radius: var(--radius-md);
-      background: var(--slate-50); border: 1px solid var(--border-color); margin-bottom: 0.85rem;
-    }
-    .logo-image { height: 46px; width: auto; max-width: 100%; object-fit: contain; }
-    .login-badge {
-      display: inline-block;
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--primary-700);
-      background: var(--primary-50);
-      border: 1px solid var(--primary-200);
-      padding: 0.24rem 0.85rem;
-      border-radius: var(--radius-full);
-      margin-bottom: 0.75rem;
-    }
-    .login-title {
-      font-size: 1.65rem;
-      font-weight: 800;
-      color: var(--black-900);
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-      margin-bottom: 0.45rem;
-    }
-    .login-subtitle {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      line-height: 1.6;
-      max-width: 32ch;
-      margin: 0 auto;
-    }
     .password-field { position: relative; display: flex; align-items: center; }
     .password-input { padding-right: 2.75rem; }
     .toggle-pwd-btn {
@@ -122,93 +71,129 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       background-color: var(--danger-light); border: 1px solid #fecaca;
       padding: 0.65rem 0.85rem; border-radius: var(--radius-md); margin-bottom: 1rem;
     }
-    .guest-return { margin-top: 1.5rem; padding-top: 1.15rem; border-top: 1px solid var(--border-subtle); text-align: center; }
-    .return-link { font-size: 0.82rem; font-weight: 500; color: var(--black-900); }
-    .return-link:hover { color: var(--primary-600); }
   </style>
 </head>
 <body>
-  <div class="admin-login">
-    <div class="card login-card">
-      <div class="login-accent-bar"></div>
-      <div class="login-body">
-      <div class="login-header">
-        <div class="logo-wrap">
-          <img src="../assets/img/digiportasi-logo-only.png" alt="Logo DIGIPORTASI" class="logo-image" />
+  <div class="split-shell">
+    <!-- Kiri: Foto & Identitas Portal Admin -->
+    <section class="hero-panel">
+      <div class="hero-brand">
+        <div class="hero-logo-box">
+          <img src="../assets/img/digiportasi-logo-only.png" alt="Logo DIGIPORTASI" />
         </div>
-        <div><span class="login-badge">Portal Admin &bull; Pusdatin Kemenhub</span></div>
-        <h1 class="login-title">Selamat Datang, Admin</h1>
-        <p class="login-subtitle">Masuk untuk mengelola kunjungan tamu dan verifikasi E-Pass.</p>
+        <div>
+          <div class="hero-brand-name">DIGIPORTASI</div>
+          <div class="hero-brand-sub">Pusdatin &bull; Kemenhub RI</div>
+        </div>
       </div>
 
-      <form method="POST">
-        <div class="form-group">
-          <label class="form-label" for="email">Email</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            class="form-control"
-            value="<?= e($email) ?>"
-            required
-            placeholder="admin@pusdatin.go.id"
-          />
-        </div>
+      <div class="hero-center">
+        <h1 class="hero-title">Selamat Datang, Admin</h1>
+        <p class="hero-org">Portal Manajemen Buku Tamu Digital Pusdatin Kemenhub RI</p>
+      </div>
 
-        <div class="form-group">
-          <label class="form-label" for="password">Kata Sandi</label>
-          <div class="password-field">
+      <div>
+        <div class="clock-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span id="adminLoginClock"><?= e($tanggalIndo) ?> &bull; <?= date('H:i:s') ?> WIB</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kanan: Form Masuk Admin -->
+    <section class="action-panel">
+      <div class="action-main">
+        <div class="action-eyebrow">Portal Petugas</div>
+        <h2 class="action-title">Masuk Admin</h2>
+        <p class="action-sub">Masuk untuk mengelola kunjungan tamu dan verifikasi E-Pass.</p>
+
+        <form method="POST">
+          <div class="form-group">
+            <label class="form-label" for="email">Email</label>
             <input
-              id="password"
-              name="password"
-              type="password"
-              class="form-control password-input"
+              id="email"
+              name="email"
+              type="email"
+              class="form-control"
+              value="<?= e($email) ?>"
               required
-              placeholder="Masukkan kata sandi"
+              placeholder="admin@pusdatin.go.id"
             />
-            <button type="button" id="togglePwdBtn" class="toggle-pwd-btn" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi">
-              <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
-                <circle cx="12" cy="12" r="3"/>
-              </svg>
-              <svg id="eyeOffIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
-                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
-                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
-                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
-                <line x1="2" x2="22" y1="2" y2="22"/>
-              </svg>
-            </button>
           </div>
-        </div>
 
-        <?php if ($error !== ''): ?>
-          <div class="error-msg"><?= e($error) ?></div>
-        <?php endif; ?>
+          <div class="form-group">
+            <label class="form-label" for="password">Kata Sandi</label>
+            <div class="password-field">
+              <input
+                id="password"
+                name="password"
+                type="password"
+                class="form-control password-input"
+                required
+                placeholder="Masukkan kata sandi"
+              />
+              <button type="button" id="togglePwdBtn" class="toggle-pwd-btn" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi">
+                <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg id="eyeOffIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+                  <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+                  <line x1="2" x2="22" y1="2" y2="22"/>
+                </svg>
+              </button>
+            </div>
+          </div>
 
-        <button type="submit" class="btn btn-primary btn-lg w-full mt-2">Masuk</button>
-      </form>
+          <?php if ($error !== ''): ?>
+            <div class="error-msg"><?= e($error) ?></div>
+          <?php endif; ?>
 
-      <div class="guest-return">
-        <a href="../index.php" class="return-link">&larr; Kembali ke Halaman Tamu</a>
+          <button type="submit" class="btn btn-primary btn-lg w-full mt-2">Masuk &rarr;</button>
+        </form>
       </div>
-      </div>
-    </div>
+
+      <footer class="action-footer">
+        <span>Halaman Pengunjung</span>
+        <a href="../index.php" class="admin-pill-link">&larr; Kembali ke Beranda</a>
+      </footer>
+    </section>
   </div>
 
   <script>
-    var pwdInput = document.getElementById('password');
-    var toggleBtn = document.getElementById('togglePwdBtn');
-    var eyeIcon = document.getElementById('eyeIcon');
-    var eyeOffIcon = document.getElementById('eyeOffIcon');
-    toggleBtn.addEventListener('click', function () {
-      var isPwd = pwdInput.type === 'password';
-      pwdInput.type = isPwd ? 'text' : 'password';
-      eyeIcon.style.display = isPwd ? 'none' : 'block';
-      eyeOffIcon.style.display = isPwd ? 'block' : 'none';
-      var label = isPwd ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
-      toggleBtn.setAttribute('aria-label', label);
-      toggleBtn.setAttribute('title', label);
-    });
+    (function () {
+      var el = document.getElementById('adminLoginClock');
+      var hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      var bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      function tick() {
+        if (!el) return;
+        var now = new Date();
+        var hh = String(now.getHours()).padStart(2, '0');
+        var mm = String(now.getMinutes()).padStart(2, '0');
+        var ss = String(now.getSeconds()).padStart(2, '0');
+        el.textContent = hari[now.getDay()] + ', ' + now.getDate() + ' ' + bulan[now.getMonth()] + ' ' + now.getFullYear() + ' • ' + hh + ':' + mm + ':' + ss + ' WIB';
+      }
+      tick();
+      setInterval(tick, 1000);
+
+      var pwdInput = document.getElementById('password');
+      var toggleBtn = document.getElementById('togglePwdBtn');
+      var eyeIcon = document.getElementById('eyeIcon');
+      var eyeOffIcon = document.getElementById('eyeOffIcon');
+      toggleBtn.addEventListener('click', function () {
+        var isPwd = pwdInput.type === 'password';
+        pwdInput.type = isPwd ? 'text' : 'password';
+        eyeIcon.style.display = isPwd ? 'none' : 'block';
+        eyeOffIcon.style.display = isPwd ? 'block' : 'none';
+        var label = isPwd ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
+        toggleBtn.setAttribute('aria-label', label);
+        toggleBtn.setAttribute('title', label);
+      });
+    })();
   </script>
 </body>
 </html>

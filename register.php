@@ -130,8 +130,14 @@ $showOptionalByDefault = ($form['guest_email'] !== '' || $form['guest_position']
     .back-link:hover { background: var(--primary-50); border-color: var(--primary-200); color: var(--primary-700); }
     .form-card { padding: 0; border-radius: var(--radius-xl); box-shadow: var(--shadow-md); overflow: hidden; }
     .form-hero {
-      background: linear-gradient(135deg, var(--black-900) 0%, var(--primary-800) 100%);
-      color: #ffffff; padding: 1.6rem 2rem;
+      background-color: var(--black-900);
+      background-image:
+        linear-gradient(135deg, rgba(7, 11, 18, 0.84) 0%, rgba(23, 37, 84, 0.78) 55%, rgba(29, 78, 216, 0.7) 100%),
+        url('assets/img/foto-hd.jpg');
+      background-size: cover;
+      background-position: center;
+      color: #ffffff;
+      padding: 1.65rem 2rem;
     }
     .form-title { font-size: 1.4rem; font-weight: 700; color: #ffffff; margin-bottom: 0.25rem; }
     .form-subtitle { font-size: 0.84rem; color: #cbd5e1; }
@@ -210,7 +216,7 @@ $showOptionalByDefault = ($form['guest_email'] !== '' || $form['guest_position']
       <div class="card form-card">
         <div class="form-hero">
           <h1 class="form-title">Registrasi Kunjungan</h1>
-          <p class="form-subtitle">Lengkapi data wajib dan ambil foto kehadiran untuk mendapatkan E-Pass.</p>
+          <p class="form-subtitle">Lengkapi data wajib dan foto kehadiran untuk mendapatkan E-Pass.</p>
         </div>
 
         <div class="form-body">

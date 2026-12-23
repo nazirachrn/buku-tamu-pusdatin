@@ -142,7 +142,7 @@ if ($visitId !== '') {
         <div class="success-icon">&#10003;</div>
         <h1 class="success-title">Terima Kasih Telah Berkunjung</h1>
         <p class="success-subtitle">
-          Selamat datang di Pusat Data dan Teknologi Informasi Kementerian Perhubungan RI. Registrasi Anda berhasil — silakan simpan atau tunjukkan E-Pass ini kepada petugas.
+          Registrasi berhasil. Simpan atau tunjukkan E-Pass QR ini kepada petugas.
         </p>
       </div>
 

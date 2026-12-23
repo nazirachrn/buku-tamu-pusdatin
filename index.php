@@ -7,6 +7,25 @@ $bulan = [
     'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
 ];
 $tanggalIndo = $hari[(int)date('w')] . ', ' . date('j') . ' ' . $bulan[(int)date('n')] . ' ' . date('Y');
+
+$lookupError = '';
+$lookupTicket = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['lookup_ticket'])) {
+    $lookupTicket = strtoupper(trim((string)$_POST['lookup_ticket']));
+    if ($lookupTicket === '') {
+        $lookupError = 'Masukkan nomor tiket E-Pass Anda terlebih dahulu.';
+    } else {
+        $pdo = getDB();
+        $stmt = $pdo->prepare("SELECT `id` FROM `visits` WHERE `visit_number` = ? LIMIT 1");
+        $stmt->execute([$lookupTicket]);
+        $found = $stmt->fetch();
+        if ($found) {
+            header('Location: success.php?id=' . urlencode($found['id']));
+            exit;
+        }
+        $lookupError = 'Nomor tiket "' . $lookupTicket . '" tidak ditemukan. Periksa kembali nomor tiket Anda.';
+    }
+}
 ?>
 <!doctype html>
 <html lang="id">
@@ -19,208 +38,112 @@ $tanggalIndo = $hari[(int)date('w')] . ', ' . date('j') . ' ' . $bulan[(int)date
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/style.css" />
-  <style>
-    body {
-      min-height: 100vh;
-      background-color: var(--black-950);
-      background-image:
-        linear-gradient(135deg, rgba(7, 11, 18, 0.58) 0%, rgba(23, 37, 84, 0.48) 55%, rgba(29, 78, 216, 0.38) 100%),
-        url('assets/img/foto-hd.jpg');
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      background-attachment: fixed;
-    }
-    .guest-home {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-    }
-    .home-card {
-      width: 100%;
-      max-width: 510px;
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: var(--radius-xl);
-      box-shadow: 0 24px 50px rgba(7, 11, 18, 0.45);
-      overflow: hidden;
-      text-align: center;
-    }
-    .home-accent-bar {
-      height: 6px;
-      background: linear-gradient(90deg, var(--black-900) 0%, var(--primary-600) 55%, var(--primary-500) 100%);
-    }
-    .home-card-body {
-      padding: 2.25rem 2.25rem 1.85rem;
-    }
-    .logo-wrap {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.65rem 0.9rem;
-      border-radius: var(--radius-lg);
-      background: var(--slate-50);
-      border: 1px solid var(--border-color);
-      margin-bottom: 1.15rem;
-    }
-    .logo-image {
-      height: 50px;
-      width: auto;
-      max-width: 100%;
-      object-fit: contain;
-    }
-    .agency-pill {
-      display: inline-block;
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--primary-700);
-      background: var(--primary-50);
-      border: 1px solid var(--primary-200);
-      padding: 0.26rem 0.9rem;
-      border-radius: var(--radius-full);
-      margin-bottom: 0.85rem;
-    }
-    .main-title {
-      font-size: 1.9rem;
-      font-weight: 800;
-      color: var(--black-900);
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-      margin-bottom: 0.35rem;
-    }
-    .sub-org {
-      font-size: 0.94rem;
-      font-weight: 600;
-      color: var(--primary-600);
-      line-height: 1.4;
-      margin-bottom: 0.9rem;
-    }
-    .desc {
-      font-size: 0.85rem;
-      font-weight: 400;
-      color: var(--text-muted);
-      line-height: 1.65;
-      max-width: 38ch;
-      margin: 0 auto 1.6rem;
-    }
-    .steps-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.55rem;
-      margin-bottom: 1.65rem;
-    }
-    .step-pill {
-      background: var(--slate-50);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 0.65rem 0.5rem;
-      text-align: center;
-    }
-    .step-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--black-900);
-      color: #ffffff;
-      font-size: 0.7rem;
-      font-weight: 600;
-      margin-bottom: 0.3rem;
-    }
-    .step-text {
-      display: block;
-      font-size: 0.73rem;
-      font-weight: 500;
-      color: var(--black-900);
-      line-height: 1.25;
-    }
-    .cta-hint {
-      margin-top: 0.85rem;
-      font-size: 0.76rem;
-      color: var(--slate-500);
-    }
-    .footer-section {
-      margin-top: 1.75rem;
-      padding-top: 1.15rem;
-      border-top: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      font-size: 0.78rem;
-    }
-    .footer-date { color: var(--slate-500); }
-    .admin-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      color: var(--black-900);
-      font-weight: 600;
-      padding: 0.3rem 0.65rem;
-      border-radius: var(--radius-sm);
-      background: var(--slate-100);
-    }
-    .admin-link:hover { background: var(--primary-50); color: var(--primary-700); }
-    @media (max-width: 480px) {
-      .home-card-body { padding: 1.85rem 1.35rem 1.5rem; }
-      .steps-strip { grid-template-columns: 1fr; }
-      .step-pill { display: flex; align-items: center; gap: 0.6rem; text-align: left; padding: 0.55rem 0.75rem; }
-      .step-num { margin-bottom: 0; flex-shrink: 0; }
-      .footer-section { flex-direction: column; gap: 0.55rem; }
-    }
-  </style>
 </head>
 <body>
-  <div class="guest-home">
-    <div class="home-card">
-      <div class="home-accent-bar"></div>
-      <div class="home-card-body">
-        <div class="logo-wrap">
-          <img src="assets/img/digiportasi-logo-only.png" alt="Logo DIGIPORTASI" class="logo-image" />
+  <div class="split-shell">
+    <!-- Kiri: Foto & Sambutan Singkat -->
+    <section class="hero-panel">
+      <div class="hero-brand">
+        <div class="hero-logo-box">
+          <img src="assets/img/digiportasi-logo-only.png" alt="Logo DIGIPORTASI" />
         </div>
-
-        <div><span class="agency-pill">Buku Tamu Digital</span></div>
-        <h1 class="main-title">Selamat Datang</h1>
-        <p class="sub-org">Pusat Data dan Teknologi Informasi &bull; Kemenhub RI</p>
-        <p class="desc">
-          Silakan isi buku tamu dan ambil foto kehadiran untuk mendapatkan E-Pass kunjungan Anda.
-        </p>
-
-        <div class="steps-strip">
-          <div class="step-pill">
-            <span class="step-num">1</span>
-            <span class="step-text">Isi Data Diri</span>
-          </div>
-          <div class="step-pill">
-            <span class="step-num">2</span>
-            <span class="step-text">Foto Kehadiran</span>
-          </div>
-          <div class="step-pill">
-            <span class="step-num">3</span>
-            <span class="step-text">Dapat E-Pass QR</span>
-          </div>
+        <div>
+          <div class="hero-brand-name">DIGIPORTASI</div>
+          <div class="hero-brand-sub">Pusdatin &bull; Kemenhub RI</div>
         </div>
-
-        <a href="register.php" class="btn btn-primary btn-lg w-full">
-          Isi Buku Tamu Sekarang &rarr;
-        </a>
-
-        <p class="cta-hint">Proses cepat &bull; Estimasi &plusmn; 1 menit</p>
-
-        <footer class="footer-section">
-          <span id="guestLiveClock" class="footer-date"><?= e($tanggalIndo) ?> &bull; <?= date('H:i:s') ?> WIB</span>
-          <a href="admin/login.php" class="admin-link">Portal Admin &rarr;</a>
-        </footer>
       </div>
+
+      <div class="hero-center">
+        <h1 class="hero-title">Selamat Datang</h1>
+        <p class="hero-org">Pusat Data dan Teknologi Informasi Kementerian Perhubungan RI</p>
+      </div>
+
+      <div>
+        <div class="clock-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span id="guestLiveClock"><?= e($tanggalIndo) ?> &bull; <?= date('H:i:s') ?> WIB</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kanan: Panel Aksi Ringkas -->
+    <section class="action-panel">
+      <div class="action-main">
+        <div class="action-eyebrow">Buku Tamu Digital</div>
+        <h2 class="action-title">Registrasi Kunjungan</h2>
+        <p class="action-sub">Lengkapi data diri dan foto kehadiran (&plusmn; 1 menit) untuk mendapatkan E-Pass QR.</p>
+
+        <div class="step-chips">
+          <div class="step-chip">
+            <span class="step-chip-num">1</span>
+            <span class="step-chip-lbl">Data Diri</span>
+          </div>
+          <div class="step-chip">
+            <span class="step-chip-num">2</span>
+            <span class="step-chip-lbl">Foto Tamu</span>
+          </div>
+          <div class="step-chip">
+            <span class="step-chip-num">3</span>
+            <span class="step-chip-lbl">E-Pass QR</span>
+          </div>
+        </div>
+
+        <div class="cta-stack">
+          <a href="register.php" class="btn btn-primary btn-lg w-full">
+            Isi Buku Tamu &rarr;
+          </a>
+          <button type="button" id="openLookupBtn" class="btn btn-outline w-full">
+            Cek Ulang E-Pass
+          </button>
+        </div>
+      </div>
+
+      <footer class="action-footer">
+        <span>Petugas / Admin?</span>
+        <a href="admin/login.php" class="admin-pill-link">Portal Admin &rarr;</a>
+      </footer>
+    </section>
+  </div>
+
+  <!-- Modal Cek Ulang E-Pass -->
+  <div id="lookupModal" class="modal-overlay <?= $lookupError !== '' ? '' : 'hidden' ?>" role="dialog" aria-modal="true" aria-labelledby="lookupModalTitle">
+    <div class="modal-container" style="max-width:420px;">
+      <div style="height:5px;background:linear-gradient(90deg,var(--black-900) 0%,var(--primary-600) 100%);"></div>
+      <div class="modal-header">
+        <h3 id="lookupModalTitle" style="font-size:1.02rem;font-weight:700;color:var(--black-900);">Cek Ulang E-Pass</h3>
+        <button type="button" class="btn-close" id="closeLookupBtn" aria-label="Tutup">&times;</button>
+      </div>
+      <form method="POST">
+        <div class="modal-body">
+          <p class="text-sm text-muted mb-3">
+            Masukkan nomor tiket kunjungan Anda untuk menampilkan kembali E-Pass QR.
+          </p>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="lookup_ticket">Nomor Tiket E-Pass</label>
+            <input
+              id="lookup_ticket"
+              name="lookup_ticket"
+              type="text"
+              class="form-control <?= $lookupError !== '' ? 'input-error' : '' ?>"
+              value="<?= e($lookupTicket) ?>"
+              placeholder="Contoh: PUS-20261223-123"
+              required
+            />
+            <?php if ($lookupError !== ''): ?>
+              <p class="field-error"><?= e($lookupError) ?></p>
+            <?php endif; ?>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-sm" id="cancelLookupBtn">Batal</button>
+          <button type="submit" class="btn btn-primary btn-sm">Buka E-Pass</button>
+        </div>
+      </form>
     </div>
   </div>
+
   <script>
     (function () {
       var el = document.getElementById('guestLiveClock');
@@ -236,6 +159,29 @@ $tanggalIndo = $hari[(int)date('w')] . ', ' . date('j') . ' ' . $bulan[(int)date
       }
       tick();
       setInterval(tick, 1000);
+
+      var modal = document.getElementById('lookupModal');
+      var openBtn = document.getElementById('openLookupBtn');
+      var closeBtn = document.getElementById('closeLookupBtn');
+      var cancelBtn = document.getElementById('cancelLookupBtn');
+      var input = document.getElementById('lookup_ticket');
+      function closeLookup() { if (modal) modal.classList.add('hidden'); }
+      if (openBtn) {
+        openBtn.addEventListener('click', function () {
+          modal.classList.remove('hidden');
+          if (input) input.focus();
+        });
+      }
+      if (closeBtn) closeBtn.addEventListener('click', closeLookup);
+      if (cancelBtn) cancelBtn.addEventListener('click', closeLookup);
+      if (modal) {
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) closeLookup();
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeLookup();
+      });
     })();
   </script>
 </body>
