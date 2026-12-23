@@ -68,34 +68,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['lookup_ticket'])) {
       </div>
     </section>
 
-    <!-- Kanan: Panel Aksi Ringkas -->
+    <!-- Kanan: Kartu Pilihan Layanan -->
     <section class="action-panel">
       <div class="action-main">
         <div class="action-eyebrow">Buku Tamu Digital</div>
-        <h2 class="action-title">Registrasi Kunjungan</h2>
-        <p class="action-sub">Lengkapi data diri dan foto kehadiran (&plusmn; 1 menit) untuk mendapatkan E-Pass QR.</p>
+        <h2 class="action-title">Silakan Pilih Layanan</h2>
+        <p class="action-sub">Pilih menu di bawah ini untuk memulai atau memeriksa kunjungan Anda.</p>
 
-        <div class="step-chips">
-          <div class="step-chip">
-            <span class="step-chip-num">1</span>
-            <span class="step-chip-lbl">Data Diri</span>
-          </div>
-          <div class="step-chip">
-            <span class="step-chip-num">2</span>
-            <span class="step-chip-lbl">Foto Tamu</span>
-          </div>
-          <div class="step-chip">
-            <span class="step-chip-num">3</span>
-            <span class="step-chip-lbl">E-Pass QR</span>
-          </div>
-        </div>
-
-        <div class="cta-stack">
-          <a href="register.php" class="btn btn-primary btn-lg w-full">
-            Isi Buku Tamu &rarr;
+        <div class="service-cards">
+          <a href="register.php" class="service-card primary">
+            <div class="service-card-left">
+              <span class="service-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <line x1="19" x2="19" y1="8" y2="14"/>
+                  <line x1="22" x2="16" y1="11" y2="11"/>
+                </svg>
+              </span>
+              <div>
+                <div class="service-title">Daftar Kunjungan Baru</div>
+                <div class="service-desc">Isi buku tamu &amp; buat E-Pass QR</div>
+              </div>
+            </div>
+            <svg class="service-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" x2="19" y1="12" y2="12"/><polyline points="12 5 19 12 12 19"/>
+            </svg>
           </a>
-          <button type="button" id="openLookupBtn" class="btn btn-outline w-full">
-            Cek Ulang E-Pass
+
+          <button type="button" id="openLookupBtn" class="service-card">
+            <div class="service-card-left">
+              <span class="service-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7" rx="1"/>
+                  <rect x="14" y="3" width="7" height="7" rx="1"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1"/>
+                  <path d="M14 14h3v3h-3z"/><path d="M17 17h4v4h-4z"/>
+                </svg>
+              </span>
+              <div>
+                <div class="service-title">Lihat E-Pass Saya</div>
+                <div class="service-desc">Cari ulang tiket yang sudah terdaftar</div>
+              </div>
+            </div>
+            <svg class="service-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" x2="19" y1="12" y2="12"/><polyline points="12 5 19 12 12 19"/>
+            </svg>
           </button>
         </div>
       </div>
